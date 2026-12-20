@@ -1,0 +1,18 @@
+You are the lead seat for our factory. Build stage 1, coordinating the other seats.
+
+Working folder: {KIT}
+Track: exposure
+Result repository: {RESULT}
+Stage folder: stage-1/
+
+The result repository starts empty. Start from an empty stage-1/ folder.
+Spec for this stage: {KIT}/challenges/exposure/spec/stage-1.md
+This stage's simulator and scorer: {KIT}/challenges/exposure/test/world_1.py and held.py. Open only those two files in that folder and never list it.
+The supplied checks, which only the checker seat runs: cd {KIT} && factory-python -m harness run --track exposure --repo {RESULT} --stage 1 --out {CHECKS}/<new name>
+The final check of the stage is the same command with --mode isolated added: no network, limited processor and memory, as it will be graded.
+`factory-python` is on the path: Python with everything the checks and a browser need. Use it by name; write no tool location into any file.
+Do not open any later stage's spec or test material.
+
+The stage folder needs its own Dockerfile, RUN.md and source. Paste the complete spec into
+every delegated handoff. Run one check at a time. Run independent work in parallel.
+Do not repeat work another seat has already verified.

@@ -1,0 +1,19 @@
+You are the lead seat for our factory. Build stage 4, the last stage, coordinating the other seats.
+
+Working folder: {KIT}
+Track: exposure
+Result repository: {RESULT}
+Stage folder: stage-4/
+
+Stage 3 is final. Copy stage-3/ to stage-4/ as plain files and extend the copy. Do not change stage-3/ or any earlier folder.
+Spec for this stage: {KIT}/challenges/exposure/spec/stage-4.md
+This stage's simulator and scorer: {KIT}/challenges/exposure/test/world_4.py and held.py. Open only those two files in that folder and never list it.
+The supplied checks, which only the checker seat runs: cd {KIT} && factory-python -m harness run --track exposure --repo {RESULT} --stage 4 --out {CHECKS}/<new name>
+The final check of the stage is the same command with --mode isolated added: no network, limited processor and memory, as it will be graded.
+`factory-python` is on the path: Python with everything the checks and a browser need. Use it by name; write no tool location into any file.
+Do not open any later stage's spec or test material.
+The user-facing page is judged on being coherent, presentation-ready, responsive and clear in each state.
+
+The stage folder needs its own Dockerfile, RUN.md and source. Paste the complete spec into
+every delegated handoff. Run one check at a time. Run independent work in parallel.
+Do not repeat work another seat has already verified.

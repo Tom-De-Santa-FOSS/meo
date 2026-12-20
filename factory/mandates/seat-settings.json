@@ -1,0 +1,37 @@
+{
+ "permissions": {
+  "deny": [
+   "Skill(dataviz)",
+   "Skill(update-config)",
+   "Skill(keybindings-help)",
+   "Skill(code-review)",
+   "Skill(simplify)",
+   "Skill(fewer-permission-prompts)",
+   "Skill(claude-approvals)",
+   "Skill(loop)",
+   "Skill(schedule)",
+   "Skill(eval-builder)",
+   "Skill(claude-api)",
+   "Skill(workflow-authoring)",
+   "Skill(run)",
+   "Skill(plugin-authoring)",
+   "Skill(init)",
+   "Skill(security-review)",
+   "Skill(anthropic-skills:android-widget-builder)",
+   "Skill(anthropic-skills:built-in-browser)",
+   "Skill(anthropic-skills:chrome-browser)",
+   "Skill(anthropic-skills:computer-use)",
+   "Skill(anthropic-skills:deep-research)",
+   "Skill(anthropic-skills:docs)",
+   "Skill(anthropic-skills:docx)",
+   "Skill(anthropic-skills:google-workspace)",
+   "Skill(anthropic-skills:import-memory)",
+   "Skill(anthropic-skills:iphone-widget-builder)",
+   "Skill(anthropic-skills:morning)",
+   "Skill(anthropic-skills:pdf)",
+   "Skill(anthropic-skills:pptx)",
+   "Skill(anthropic-skills:skill-creator)",
+   "Skill(anthropic-skills:xlsx)"
+  ]
+ }
+}
