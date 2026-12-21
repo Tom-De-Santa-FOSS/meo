@@ -12,7 +12,8 @@ All paths below are the defaults. To change them, copy `meo.env.example` to `meo
 | Event kit (`MEO_KIT`) | `/var/tmp/meo/kit` |
 | Result repository | `/var/tmp/meo/run/result` |
 | Check reports | `/var/tmp/meo/run/checks` |
-| Empty Claude Code profile for the seats (`MEO_PROFILE`) | `~/.claude-meo` |
+| Seat runtime (`MEO_TRANSPORT`) | `claude-code-cli`, or `opencode` |
+| Empty Claude Code profile for the seats (`MEO_PROFILE`, Claude Code only) | `~/.claude-meo` |
 
 ## 1. Prerequisites
 
@@ -20,7 +21,9 @@ All paths below are the defaults. To change them, copy `meo.env.example` to `meo
 - **git**
 - **Docker**, with the daemon running. The checks build each stage in Docker.
 - **uv**, or **Python 3.12 or newer**. Python only runs the event's checks; the seats choose the service's language.
-- **Claude Code** (`claude`), and a Claude account or API key it can sign in with. To run the seats on other models instead, see [Other models (opencode)](#other-models-opencode).
+- **A runtime for the seats**, one of:
+  - **Claude Code** (`claude`) with a Claude account or API key. This is the default and what the judged run used.
+  - **opencode** (`opencode`) with any model it supports, open-weights models included. See [Using opencode](#using-opencode) for the settings.
 - **[you] Band Desktop and a Band account.** Install it from [docs.band.ai/band-desktop/install](https://docs.band.ai/band-desktop/install) and sign in through its setup wizard (**Connect to Band**). Band Desktop installs the `band` command and its daemon. Check:
 
   ```sh
@@ -47,9 +50,9 @@ It clones the event kit into `/var/tmp/meo/kit`, creates a Python with the harne
 
 The seats call `factory-python` by name, so `~/.local/bin` must be on `PATH` in the terminal you start Band from. `install.sh` tells you if it is not.
 
-## 4. [you] Sign in the seats' Claude Code profile
+## 4. [you] Sign in the seats' runtime
 
-The seats run on an empty Claude Code profile, so nothing from your own setup reaches them.
+**Claude Code:** the seats run on an empty Claude Code profile, so nothing from your own setup reaches them.
 
 ```sh
 CLAUDE_CONFIG_DIR=$HOME/.claude-meo claude
@@ -57,7 +60,9 @@ CLAUDE_CONFIG_DIR=$HOME/.claude-meo claude
 
 Inside Claude Code, run `/login`, finish signing in, then `/exit`.
 
-## 5. [you] Restart Band on that profile
+**opencode:** sign in to a provider with opencode's own login, for example `opencode auth login openrouter`, and set the runtime and model in `meo.env` as in [Using opencode](#using-opencode). No key goes into this repository or `meo.env`.
+
+## 5. [you] Restart Band
 
 In your own terminal, from the `meo` folder:
 
@@ -65,7 +70,7 @@ In your own terminal, from the `meo` folder:
 ./band.sh
 ```
 
-It closes Band Desktop and starts it again with the empty profile, then lists your agents. It ends with `Band is running on the clean profile.`
+It closes Band Desktop and starts it again so the daemon sees `factory-python`, then lists your agents. On Claude Code it uses the empty profile and ends with `Band is running on the clean profile.`; on opencode it ends with `Band is running.`
 
 ## 6. [you] Create the six seats
 
@@ -73,7 +78,7 @@ It closes Band Desktop and starts it again with the empty profile, then lists yo
 ./seats.sh
 ```
 
-It creates `planner`, `builder`, `checker`, `tuner`, `designer` and `critic` in your Band account, each a Claude Code runtime working in the result repository, with its mandate as instructions and the model and effort written at the top of that mandate. Seats that already exist are skipped.
+It creates `planner`, `builder`, `checker`, `tuner`, `designer` and `critic` in your Band account, each running on your chosen runtime in the result repository, with its mandate as instructions. On Claude Code each seat uses the model and effort at the top of its mandate; on opencode it uses `MEO_MODEL`. Seats that already exist are skipped.
 
 Then, in Band Desktop, open each seat's **Permissions** page and let it run shell commands, git and Docker and edit files without asking. The seats work unattended: a permission prompt nobody answers stalls the stage.
 
@@ -135,11 +140,11 @@ It copies `factory/README.md`, `factory/FACTORY.md` and `factory/mandates/` into
 MEO_KIT=/var/tmp/meo/kit factory-python rig/score.py /var/tmp/meo/run/result --stage 1
 ```
 
-## Other models (opencode)
+## Using opencode
 
 **Supported by Band; not tested by us — the judged run used Claude Code.**
 
-The seats can run on [opencode](https://opencode.ai) instead of Claude Code, with any model opencode supports, open-weights models included.
+[opencode](https://opencode.ai) runs the seats on any model it supports, open-weights models included. Do this before step 4.
 
 1. Install opencode from [opencode.ai/docs](https://opencode.ai/docs), for example `curl -fsSL https://opencode.ai/v2/install | bash`.
 2. **[you]** Sign in to a provider with opencode's own login, for example `opencode auth login openrouter`. A local model server such as Ollama is added in opencode's own config instead ([providers](https://opencode.ai/docs/providers)). No key goes into this repository or `meo.env`.
@@ -153,7 +158,7 @@ The seats can run on [opencode](https://opencode.ai) instead of Claude Code, wit
 
    The `Model:` and `Effort:` lines in the mandates are Claude Code settings and are not used: the seats run at the model's default effort.
 
-Then follow the steps above, skipping step 4. `./band.sh` only restarts Band so it sees `factory-python`. `./run.sh 1` copies the seats' skills into `/var/tmp/meo/.opencode/skills`, a folder opencode searches from the result repository upward; `seat-settings.json` is not used. Unlike step 4's empty profile, opencode reads your own global setup, so instructions and skills in `~/.config/opencode`, `~/.claude` or `~/.agents` reach every seat. To switch runtime later, delete the six seats in Band Desktop and run `./seats.sh` again. `run.sh` cannot tell whether an opencode seat is still busy, so wait for quiet seats yourself, and `finish.sh`'s `usage.json` counts Claude Code use only.
+Notes: `./run.sh 1` copies the seats' skills into `/var/tmp/meo/.opencode/skills`, a folder opencode searches from the result repository upward; `seat-settings.json` is not used. Unlike Claude Code's empty profile, opencode reads your own global setup, so instructions and skills in `~/.config/opencode`, `~/.claude` or `~/.agents` reach every seat. To switch runtime later, delete the six seats in Band Desktop and run `./seats.sh` again. `run.sh` cannot tell whether an opencode seat is still busy, so wait for quiet seats yourself, and `finish.sh`'s `usage.json` counts Claude Code use only.
 
 ## Troubleshooting
 

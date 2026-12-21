@@ -13,7 +13,7 @@ docker info >/dev/null 2>&1 && ok "Docker daemon running" || no "Docker daemon r
 if command -v uv >/dev/null; then ok "uv (provides Python 3.12)"
 elif python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then ok "python3 >= 3.12"
 else no "Python 3.12+ or uv" "install uv, or Python 3.12 or newer"; fi
-for a in $SEATS; do seat_model "$a" >/dev/null 2>&1 || { no "a model for every seat" "set MEO_MODEL in meo.env, see INSTALL.md, Other models"; break; }; done
+for a in $SEATS; do seat_model "$a" >/dev/null 2>&1 || { no "a model for every seat" "set MEO_MODEL in meo.env, see INSTALL.md, Using opencode"; break; }; done
 
 echo "Installed by ./install.sh"
 [ -d "$MEO_KIT/harness" ] && ok "event kit at $MEO_KIT" || no "event kit at $MEO_KIT" "./install.sh"

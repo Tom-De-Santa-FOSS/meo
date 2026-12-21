@@ -45,7 +45,7 @@ Work goes to the checker, and the checker either sends it back with a failing ch
 
 ## Models
 
-Meo ran on Claude, through Claude Code: each seat's model is one line at the top of its mandate in [`factory/mandates/`](factory/mandates/). The seats can also run on [opencode](https://opencode.ai) with any model it supports, open-weights models included: see [Other models](INSTALL.md#other-models-opencode). That path is supported by Band but untested by us.
+Meo ran on Claude, through Claude Code: each seat's model is one line at the top of its mandate in [`factory/mandates/`](factory/mandates/). The seats can also run on [opencode](https://opencode.ai) with any model it supports, open-weights models included: see [Using opencode](INSTALL.md#using-opencode). That path is supported by Band but untested by us.
 
 ## What is in this repository
 
