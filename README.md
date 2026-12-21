@@ -4,7 +4,7 @@ It just works, we checked
 
 Meo is an AI software factory: six agent seats in one [Band](https://www.band.ai/) room that build a service from its spec, one stage at a time. A person sends one kickoff message per stage and does nothing else. Only the checker seat can pass work.
 
-Meo passed 4 of 4 stages in the Dark Factory Hackathon (Starfield Labs × BAND), Exposure track.
+Meo passed 4 of 4 stages in the Dark Factory Hackathon (Starfield Labs × BAND), Exposure track. The entry itself, with the code the seats wrote, the room log and the measured time and tokens, is in [meo-exposure](https://github.com/Tom-De-Santa-FOSS/meo-exposure).
 
 [usemeo.com](https://usemeo.com) · [Install](INSTALL.md) · [One-paste setup prompt](PROMPT.md) · [How the factory works](factory/FACTORY.md)
 
