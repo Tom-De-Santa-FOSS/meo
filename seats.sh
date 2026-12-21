@@ -1,11 +1,12 @@
 #!/bin/bash
-# Creates the six seats in your Band account, each a Claude Code runtime working in the result
-# repository, with its mandate as owner instructions and the model and effort its mandate names.
+# Creates the six seats in your Band account, each a $MEO_TRANSPORT runtime working in the result
+# repository, with its mandate as owner instructions and its model and effort (see config.sh).
 # Skips seats that already exist. Band accepts this only from a person: run it in your own terminal.
 set -euo pipefail
 . "$(dirname "$0")/config.sh"
 [ -d "$R/.git" ] || { echo "No result repository at $R. Run ./install.sh first."; exit 1; }
 band whoami >/dev/null 2>&1 || { echo "Band is not signed in. Sign in to Band Desktop, then run ./band.sh."; exit 1; }
+for a in $SEATS; do seat_model "$a" >/dev/null || exit 1; done
 O=$(owner)
 desc() {
   case $1 in
@@ -20,8 +21,8 @@ desc() {
 for a in $SEATS; do
   if band list | grep "^$O/$a " >/dev/null; then echo "$a: exists"; continue; fi
   band agent create --handle "$a" --name "${a^}" --description "$(desc "$a")" \
-    --transport claude-code-cli --cwd "$MEO_HOME" --spawn-cwd "$R" \
-    --runtime-model "$(field Model "$a")" --runtime-effort "$(field Effort "$a")" \
+    --transport "$MEO_TRANSPORT" --cwd "$MEO_HOME" --spawn-cwd "$R" \
+    --runtime-model "$(seat_model "$a")" --runtime-effort "$(seat_effort "$a")" \
     --git-author-name "$a" --git-author-email "$a@factory.invalid" \
     --instructions-file "$HERE/factory/mandates/$a.md"
   echo "$a: created"

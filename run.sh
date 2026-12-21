@@ -21,13 +21,16 @@ else
   [ -s "$J/room" ] || stop "$J/room is missing: stage 1 has not created the room."
 fi
 [ -d "$R/.git" ] || stop "$R is not a git repository. Run ./install.sh."
-command -v claude >/dev/null || stop "Claude Code (claude) is missing."
+command -v "$(runtime_cmd)" >/dev/null || stop "the $MEO_TRANSPORT runtime ($(runtime_cmd)) is missing."
 command -v factory-python >/dev/null || stop "factory-python is missing. Run ./install.sh."
 [ -d "$MEO_KIT/harness" ] || stop "the event kit is missing at $MEO_KIT. Run ./install.sh."
-[ -f "$MEO_PROFILE/.credentials.json" ] || stop "the clean profile is not signed in."
-tr '\0' '\n' < "/proc/$(pgrep -x jamd | head -1)/environ" 2>/dev/null | grep "^CLAUDE_CONFIG_DIR=$MEO_PROFILE$" >/dev/null \
-  || stop "Band is not on the clean profile. Run ./band.sh first."
-[ -n "$(find "$MEO_PROFILE/projects" -name '*.jsonl' -mmin -2 2>/dev/null | head -1)" ] && stop "a seat was active in the last 2 minutes. Wait until they are quiet."
+for a in $SEATS; do seat_model "$a" >/dev/null || stop "no model for $a."; done
+if [ "$MEO_TRANSPORT" = claude-code-cli ]; then
+  [ -f "$MEO_PROFILE/.credentials.json" ] || stop "the clean profile is not signed in."
+  tr '\0' '\n' < "/proc/$(pgrep -x jamd | head -1)/environ" 2>/dev/null | grep "^CLAUDE_CONFIG_DIR=$MEO_PROFILE$" >/dev/null \
+    || stop "Band is not on the clean profile. Run ./band.sh first."
+  [ -n "$(find "$MEO_PROFILE/projects" -name '*.jsonl' -mmin -2 2>/dev/null | head -1)" ] && stop "a seat was active in the last 2 minutes. Wait until they are quiet."
+fi
 if [ "$N" = 1 ]; then
   [ -n "${MEO_KEEP_REPO:-}" ] || [ -z "$(find "$R" -mindepth 1 -maxdepth 1 ! -name .git)" ] || stop "$R is not empty; stage 1 must start from nothing."
 else
@@ -47,14 +50,20 @@ command -v systemd-inhibit >/dev/null && setsid nohup systemd-inhibit --what=idl
 
 # --- stage 1 only: give each seat its mandate, model, effort and the skills it may load ---
 # A seat reads its mandate when its room session starts, so after stage 1 the mandates are frozen.
+# Claude Code reads skills from the seats' profile; opencode finds them in .opencode/skills above its folder.
 if [ "$N" = 1 ]; then
-  mkdir -p "$MEO_PROFILE/skills"
-  cp "$HERE/factory/mandates/seat-settings.json" "$MEO_PROFILE/settings.json"
-  for s in "$HERE"/factory/mandates/skills/*/; do rm -rf "$MEO_PROFILE/skills/$(basename "$s")"; cp -R "$s" "$MEO_PROFILE/skills/"; done
+  if [ "$MEO_TRANSPORT" = claude-code-cli ]; then
+    SK=$MEO_PROFILE/skills
+    cp "$HERE/factory/mandates/seat-settings.json" "$MEO_PROFILE/settings.json"
+  else
+    SK=$MEO_HOME/.opencode/skills
+  fi
+  mkdir -p "$SK"
+  for s in "$HERE"/factory/mandates/skills/*/; do rm -rf "${SK:?}/$(basename "$s")"; cp -R "$s" "$SK/"; done
   for a in $SEATS; do
     band agent instructions set --as "$O/$a" --instructions-file "$HERE/factory/mandates/$a.md" >/dev/null \
       || stop "could not set $a's instructions. Run this again."
-    band runtime template set --as "$O/$a" --spawn-cwd "$R" --runtime-model "$(field Model "$a")" --runtime-effort "$(field Effort "$a")" \
+    band runtime template set --as "$O/$a" --spawn-cwd "$R" --runtime-model "$(seat_model "$a")" --runtime-effort "$(seat_effort "$a")" \
       --git-author-name "$a" --git-author-email "$a@factory.invalid" --apply-and-restart >/dev/null \
       || stop "could not configure $a. Run this again."
   done

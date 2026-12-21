@@ -45,7 +45,7 @@ Work goes to the checker, and the checker either sends it back with a failing ch
 
 ## Models
 
-Meo ran on Claude, through Claude Code. Any model Band can run can fill a seat, open-weights models included: each seat's model is one line at the top of its mandate in [`factory/mandates/`](factory/mandates/).
+Meo ran on Claude, through Claude Code: each seat's model is one line at the top of its mandate in [`factory/mandates/`](factory/mandates/). The seats can also run on [opencode](https://opencode.ai) with any model it supports, open-weights models included: see [Other models](INSTALL.md#other-models-opencode). That path is supported by Band but untested by us.
 
 ## What is in this repository
 
@@ -56,7 +56,7 @@ Meo ran on Claude, through Claude Code. Any model Band can run can fill a seat, 
 | `factory/dispatch/` | The four stage kickoffs, the only messages a person sends |
 | `check.sh` | Reports what is installed and what is missing |
 | `install.sh` | Installs the event kit, its Python and browser, and an empty result repository |
-| `band.sh` | Restarts Band Desktop on an empty Claude Code profile (Linux) |
+| `band.sh` | Restarts Band Desktop, on an empty Claude Code profile for Claude Code seats (Linux) |
 | `seats.sh` | Creates the six seats in your Band account |
 | `run.sh`, `resend.sh` | Send a stage kickoff; resend one whose send failed |
 | `finish.sh` | Packages the result repository and runs the event's checks |

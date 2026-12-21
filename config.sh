@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared settings, sourced by every script. Each value can be set in the environment or in
 # ./meo.env (copy meo.env.example). Defaults keep all work under /var/tmp/meo, so the paths the
 # seats see and might write down hold no user name.
@@ -9,6 +10,7 @@ MEO_KIT=${MEO_KIT:-$MEO_HOME/kit}
 MEO_KIT_URL=${MEO_KIT_URL:-https://github.com/band-ai/starfield-buildathon-2026}
 MEO_RUN=${MEO_RUN:-$MEO_HOME/run}
 MEO_PROFILE=${MEO_PROFILE:-$HOME/.claude-meo}
+MEO_TRANSPORT=${MEO_TRANSPORT:-claude-code-cli}
 MEO_DISPATCH=${MEO_DISPATCH:-$HERE/factory/dispatch}
 MEO_BIN=${MEO_BIN:-$HOME/.local/bin}
 BAND_APP=${BAND_APP:-$(command -v band-desktop || echo "$HOME/AppImages/band.appimage")}
@@ -25,6 +27,23 @@ owner() {
 
 # A header line of a seat's mandate, e.g. `field Model planner`.
 field() { sed -n "s/^$1: //p" "$HERE/factory/mandates/$2.md" | head -1; }
+
+# The model seat $1 runs on: MEO_MODEL_<SEAT>, else MEO_MODEL, else (Claude Code only) its mandate's
+# Model: line. Fails on other runtimes when neither is set: the mandates name Claude models.
+seat_model() {
+  local v="MEO_MODEL_${1^^}"
+  if [ -n "${!v:-}" ]; then echo "${!v}"
+  elif [ -n "${MEO_MODEL:-}" ]; then echo "$MEO_MODEL"
+  elif [ "$MEO_TRANSPORT" = claude-code-cli ]; then field Model "$1"
+  else echo "Set MEO_MODEL (or $v) to a model for $MEO_TRANSPORT, e.g. provider/model: the mandates name Claude models." >&2; return 1
+  fi
+}
+
+# The effort seat $1 runs at: its mandate's Effort: line on Claude Code, else empty (the runtime's default).
+seat_effort() { if [ "$MEO_TRANSPORT" = claude-code-cli ]; then field Effort "$1"; fi; }
+
+# The command the seats' runtime needs on PATH.
+runtime_cmd() { case $MEO_TRANSPORT in claude-code-cli) echo claude ;; opencode) echo opencode ;; esac; }
 
 # The kickoff text for stage $1, with this machine's paths filled in.
 kickoff() {
